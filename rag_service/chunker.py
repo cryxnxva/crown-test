@@ -8,8 +8,9 @@ keeps context that spans a boundary available to retrieval.
 Behavioural notes:
 - Effective chunk length is ``chunk_size + chunk_overlap``: every chunk after
   the first has the previous chunk's tail prepended. With the default config
-  (800 + 150) that is 950 characters, about 200 tokens for the multilingual
-  MiniLM model -- well inside its 512-token window.
+  (400 + 100) that is 500 characters, about 100 tokens for the multilingual
+  MiniLM model -- comfortably inside its 512-token window, while paragraph
+  granularity keeps semantic retrieval scores sharp.
 - A sentence boundary is only recognised after ``.!?…`` when the next word
   starts with a capital letter or quote, so abbreviations like ``т.д.`` and
   ``т.п.`` are not torn apart.
@@ -102,24 +103,33 @@ class Chunker:
         return self._apply_overlap(base)
 
     def chunk_document(self, document: Document, document_id: str) -> list[Chunk]:
-        """Split ``document`` into numbered chunks tagged with ``document_id``."""
+        """Split ``document`` into numbered chunks tagged with ``document_id``.
+
+        Every chunk after the first records how many of its leading characters
+        are overlap from the previous chunk (``overlap_len`` in metadata), so
+        the answer builder can quote only the fresh part of the text.
+        """
         texts = self.split_text(document.content)
+        overlap = self._overlap_len() if len(texts) > 1 else 0
         base_metadata: dict[str, object] = {"title": document.title}
         if document.source:
             base_metadata["source"] = document.source
         chunks: list[Chunk] = []
         for index, text in enumerate(texts):
+            metadata: dict[str, object] = {
+                **base_metadata,
+                "chunk_index": index,
+                "characters": len(text),
+            }
+            if index > 0 and overlap:
+                metadata["overlap_len"] = overlap
             chunks.append(
                 Chunk(
                     chunk_id=f"{document_id}#chunk{index:04d}",
                     document_id=document_id,
                     index=index,
                     text=text,
-                    metadata={
-                        **base_metadata,
-                        "chunk_index": index,
-                        "characters": len(text),
-                    },
+                    metadata=metadata,
                 )
             )
         return chunks
@@ -151,11 +161,15 @@ class Chunker:
             chunks.append("\n".join(current))
         return chunks
 
+    def _overlap_len(self) -> int:
+        """Exact overlap length prepended to every chunk after the first."""
+        return min(self.chunk_overlap, self.chunk_size - 1)
+
     def _apply_overlap(self, chunks: list[str]) -> list[str]:
         """Prepend the tail of the previous chunk for boundary context."""
         if len(chunks) < 2 or self.chunk_overlap == 0:
             return chunks
-        overlap = min(self.chunk_overlap, self.chunk_size - 1)
+        overlap = self._overlap_len()
         final: list[str] = []
         for index, chunk in enumerate(chunks):
             if index == 0:

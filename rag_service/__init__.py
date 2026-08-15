@@ -8,6 +8,7 @@ building an answer from them (extractive, no API key required).
 from rag_service.chunker import Chunker
 from rag_service.config import Settings, get_settings
 from rag_service.embeddings import EmbeddingProvider
+from rag_service.llm import ExtractiveProvider, LLMProvider, get_llm_provider
 from rag_service.schemas import Answer, Chunk, Document, RetrievedChunk
 from rag_service.vector_store import VectorStore
 
@@ -17,6 +18,9 @@ __all__ = [
     "Chunker",
     "EmbeddingProvider",
     "VectorStore",
+    "LLMProvider",
+    "ExtractiveProvider",
+    "get_llm_provider",
     "Answer",
     "Chunk",
     "Document",

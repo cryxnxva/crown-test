@@ -30,12 +30,15 @@ class RetrievedChunk(BaseModel):
     document_id: str
     text: str
     score: float = Field(ge=0.0, le=1.0)
+    # Leading characters of ``text`` that are overlap from the previous chunk
+    # (see Chunker); the answer builder strips them when quoting.
+    overlap_len: int = Field(default=0, ge=0)
 
 
 class Answer(BaseModel):
     """Final answer together with the evidence it was built from."""
 
-    question: str
+    question: str = Field(min_length=1)
     answer: str
     confidence: float | None = Field(default=None, ge=0.0, le=1.0)
     sources: list[RetrievedChunk] = Field(default_factory=list)

@@ -141,12 +141,14 @@ class VectorStore:
             if text is None:
                 continue
             score = max(0.0, min(1.0, 1.0 - float(distance)))
+            metadata = metadata or {}
             retrieved.append(
                 RetrievedChunk(
                     chunk_id=chunk_id,
-                    document_id=(metadata or {}).get("document_id", chunk_id),
+                    document_id=metadata.get("document_id", chunk_id),
                     text=text,
                     score=score,
+                    overlap_len=metadata.get("overlap_len", 0),
                 )
             )
         return retrieved

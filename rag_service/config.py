@@ -52,8 +52,11 @@ class Settings(BaseSettings):
     embedding_device: str = Field(default="cpu")
 
     # --- chunking ------------------------------------------------------
-    chunk_size: int = Field(default=800, ge=64)
-    chunk_overlap: int = Field(default=150, ge=0)
+    # Paragraph-scale granularity keeps cosine scores sharp for retrieval;
+    # the effective chunk length (400 + 100) is ~100 MiniLM tokens, well
+    # inside the 512-token window.
+    chunk_size: int = Field(default=400, ge=64)
+    chunk_overlap: int = Field(default=100, ge=0)
 
     # --- retrieval -----------------------------------------------------
     top_k: int = Field(default=4, ge=1)

@@ -38,6 +38,9 @@ class EmbeddingProvider:
         self._model_name = model_name or settings.embedding_model
         self._device = device or settings.embedding_device
         self._model = None
+        # encode() runs on the shared model instance; sync FastAPI handlers
+        # execute in the threadpool, so concurrent requests must be serialized.
+        self._encode_lock = threading.Lock()
 
     @classmethod
     def get(cls) -> "EmbeddingProvider":
@@ -57,12 +60,13 @@ class EmbeddingProvider:
         if not texts:
             return []
         model = self._ensure_model()
-        vectors = model.encode(
-            texts,
-            normalize_embeddings=True,
-            convert_to_numpy=True,
-            show_progress_bar=False,
-        )
+        with self._encode_lock:
+            vectors = model.encode(
+                texts,
+                normalize_embeddings=True,
+                convert_to_numpy=True,
+                show_progress_bar=False,
+            )
         return [vector.tolist() for vector in vectors]
 
     def _ensure_model(self):

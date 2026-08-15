@@ -1,0 +1,18 @@
+# --- configuration and validation -----------------------------------------
+# pydantic-settings 2.3 itself requires pydantic >=2.7; floors stay aligned.
+pydantic>=2.7,<3
+pydantic-settings>=2.3,<3
+
+# --- vector store and embeddings -----------------------------------------
+# chromadb >=1.5 drops the pydantic-v1 compat layer (pure pydantic v2).
+chromadb>=1.5,<2
+# sentence-transformers 3.x is two major versions old and its API differs
+# from 4.x/5.x; the pipeline is written against the 4+/5+ API.
+sentence-transformers>=4,<6
+
+# --- HTTP API ------------------------------------------------------------
+# fastapi + uvicorn serve the /upload, /ask and /health endpoints;
+# python-multipart is required for multipart form parsing (/upload).
+fastapi>=0.115,<1
+uvicorn>=0.30,<1
+python-multipart>=0.0.9,<1

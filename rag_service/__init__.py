@@ -5,8 +5,21 @@ collection and answers questions by retrieving the most relevant chunks and
 building an answer from them (extractive, no API key required).
 """
 
+from rag_service.chunker import Chunker
 from rag_service.config import Settings, get_settings
+from rag_service.embeddings import EmbeddingProvider
 from rag_service.schemas import Answer, Chunk, Document, RetrievedChunk
+from rag_service.vector_store import VectorStore
 
-__all__ = ["Settings", "get_settings", "Answer", "Chunk", "Document", "RetrievedChunk"]
+__all__ = [
+    "Settings",
+    "get_settings",
+    "Chunker",
+    "EmbeddingProvider",
+    "VectorStore",
+    "Answer",
+    "Chunk",
+    "Document",
+    "RetrievedChunk",
+]
 __version__ = "0.1.0"

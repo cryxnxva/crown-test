@@ -34,9 +34,17 @@ class Settings(BaseSettings):
     )
 
     # --- persistence ---------------------------------------------------
-    # Directory holding the ChromaDB data; matches the .gitignore entry.
-    chroma_path: Path = Field(default=Path("rag_service/.chroma"))
-    collection_name: str = Field(default="knowledge_base")
+    # Directory holding the ChromaDB data, anchored to the package root so the
+    # location does not depend on the current working directory; matches the
+    # .gitignore entry.
+    chroma_path: Path = Field(default=Path(__file__).resolve().parent / ".chroma")
+    # ChromaDB collection names: 3-512 chars, [a-zA-Z0-9._-], alnum start/end.
+    collection_name: str = Field(
+        default="knowledge_base",
+        min_length=3,
+        max_length=512,
+        pattern=r"^[a-zA-Z0-9][a-zA-Z0-9._-]*[a-zA-Z0-9]$",
+    )
 
     # --- embeddings ----------------------------------------------------
     # Multilingual SBERT model: handles Russian and English, no API key.
